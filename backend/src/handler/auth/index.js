@@ -1,0 +1,282 @@
+const { Prisma } = require("../../prisma/prisma");
+const jwt = require("jsonwebtoken");
+const bcrypt = require("bcryptjs");
+
+exports.create = async (req, res) => {
+  const { name, email, password, phone, roleId } = req.body;
+
+  try {
+    const employeeCount = await Prisma.user.count();
+
+    const employee_id = `EMP${String(employeeCount + 1).padStart(3, "0")}`;
+
+    await Prisma.user.create({
+      data: {
+        name,
+        email,
+        password: bcrypt.hashSync(password, 10),
+        phone,
+        roleId: roleId,
+        employee_id,
+      },
+    });
+
+    return {
+      success: true,
+      responseCode: 201,
+      message: "User created successfully",
+    };
+  } catch (error) {
+    return {
+      success: false,
+      responseCode: 500,
+      message: "Internal server error",
+      data: error,
+    };
+  }
+};
+
+exports.login = async (req, res) => {
+  const { email, password } = req.body;
+
+  try {
+    const data = await Prisma.user.findUnique({
+      where: {
+        email,
+      },
+    });
+
+    if (!data) {
+      return {
+        success: false,
+        responseCode: 404,
+        message: "User not found",
+      };
+    }
+
+    if (!bcrypt.compareSync(password, data.password)) {
+      return {
+        success: false,
+        responseCode: 401,
+        message: "Invalid password",
+      };
+    }
+
+    const token = jwt.sign(
+      {
+        id: data.id,
+        roleId: data.roleId,
+      },
+      process.env.JWT_SECRET,
+      { expiresIn: "1d" },
+    );
+
+    res.cookie("accessToken", token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+      maxAge: 24 * 60 * 60 * 1000,
+      path: "/",
+    });
+
+    return {
+      success: true,
+      responseCode: 200,
+      message: "User logged in successfully",
+    };
+  } catch (error) {
+    return {
+      success: false,
+      responseCode: 500,
+      message: "Internal server error",
+      data: error,
+    };
+  }
+};
+
+exports.logout = async (req, res) => {
+  try {
+    res.clearCookie("accessToken", {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+      path: "/",
+    });
+
+    return {
+      success: true,
+      responseCode: 200,
+      message: "User logged out successfully",
+    };
+  } catch (error) {
+    return {
+      success: false,
+      responseCode: 500,
+      message: "Internal server error",
+      data: error,
+    };
+  }
+};
+
+exports.userDetails = async (req, res) => {
+  const { id } = req;
+  try {
+    const data = await Prisma.user.findUnique({
+      where: {
+        id: id,
+      },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        phone: true,
+        roleId: true,
+        employee_id: true,
+        isActive: true,
+        createdAt: true,
+      },
+    });
+
+    if (!data) {
+      return {
+        success: false,
+        responseCode: 404,
+        message: "User not found",
+      };
+    }
+
+    return {
+      success: true,
+      responseCode: 200,
+      message: "User details fetched successfully",
+      data,
+    };
+  } catch (error) {
+    return {
+      success: false,
+      responseCode: 500,
+      message: "Internal server error",
+      data: error,
+    };
+  }
+};
+
+exports.users = async (req, res) => {
+  try {
+    const data = await Prisma.user.findMany({
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        phone: true,
+        role: true,
+        employee_id: true,
+        isActive: true,
+        createdAt: true,
+      },
+      orderBy: {
+        createdAt: "asc",
+      },
+    });
+
+    return {
+      success: true,
+      responseCode: 200,
+      message: "Users fetched successfully",
+      data,
+    };
+  } catch (error) {
+    return {
+      success: false,
+      responseCode: 500,
+      message: "Internal server error",
+      data: error,
+    };
+  }
+};
+
+exports.update = async (req, res) => {
+  const { id } = req;
+  const { name, email, phone, roleId } = req.body;
+
+  try {
+    await Prisma.user.update({
+      where: {
+        id,
+      },
+      data: {
+        name,
+        email,
+        phone,
+        roleId,
+      },
+    });
+
+    return {
+      success: true,
+      responseCode: 200,
+      message: "User updated successfully",
+    };
+  } catch (error) {
+    return {
+      success: false,
+      responseCode: 500,
+      message: "Internal server error",
+      data: error,
+    };
+  }
+};
+
+exports.updatePassword = async (req, res) => {
+  const { id } = req;
+  const { password } = req.body;
+
+  try {
+    await Prisma.user.update({
+      where: {
+        id,
+      },
+      data: {
+        password: bcrypt.hashSync(password, 10),
+      },
+    });
+
+    return {
+      success: true,
+      responseCode: 200,
+      message: "Password updated successfully",
+    };
+  } catch (error) {
+    return {
+      success: false,
+      responseCode: 500,
+      message: "Internal server error",
+      data: error,
+    };
+  }
+};
+
+exports.deleteUser = async (req, res) => {
+  const { id } = req;
+
+  try {
+    await Prisma.user.delete({
+      where: {
+        id,
+      },
+    });
+
+    return {
+      success: true,
+      responseCode: 200,
+      message: "User deleted successfully",
+    };
+  } catch (error) {
+    return {
+      success: false,
+      responseCode: 500,
+      message: "Internal server error",
+      data: error,
+    };
+  }
+};

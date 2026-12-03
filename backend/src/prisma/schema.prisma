@@ -1,0 +1,87 @@
+generator client {
+    provider = "prisma-client-js"
+}
+
+datasource db {
+    provider = "postgresql"
+}
+
+enum ProductionOrderStatus {
+    DRAFT
+    PLANNED
+    IN_PROGRESS
+    ON_HOLD
+    COMPLETED
+    CANCELLED
+}
+
+enum Priority {
+    LOW
+    MEDIUM
+    HIGH
+    URGENT
+}
+
+model User {
+    id          String   @id @default(uuid()) @db.Uuid
+    name        String
+    email       String   @unique
+    password    String
+    roleId      String   @db.Uuid
+    employee_id String   @unique
+    phone       String   @unique
+    isActive    Boolean  @default(true)
+    createdAt   DateTime @default(now())
+    updatedAt   DateTime @updatedAt
+
+    createdOrders  ProductionOrder[] @relation("ProductionOrderCreatedBy")
+    updatedOrders  ProductionOrder[] @relation("ProductionOrderUpdatedBy")
+    assignedOrders ProductionOrder[] @relation("ProductionOrderAssignedTo")
+    role           Role              @relation(fields: [roleId], references: [id], onDelete: Restrict)
+
+    @@index([roleId])
+    @@index([isActive])
+}
+
+model ProductionOrder {
+    id                String                @id @default(uuid()) @db.Uuid
+    orderNumber       String
+    productName       String
+    description       String?
+    quantity          Int
+    completedQuantity Int                   @default(0)
+    start_date        DateTime
+    end_date          DateTime
+    priority          Priority              @default(MEDIUM)
+    status            ProductionOrderStatus @default(DRAFT)
+
+    created_userId String @db.Uuid
+    updated_userId String @db.Uuid
+    assign_userId  String @db.Uuid
+
+    created_user User @relation("ProductionOrderCreatedBy", fields: [created_userId], references: [id], onDelete: Restrict)
+    updated_user User @relation("ProductionOrderUpdatedBy", fields: [updated_userId], references: [id], onDelete: Restrict)
+    assign_user  User @relation("ProductionOrderAssignedTo", fields: [assign_userId], references: [id], onDelete: Restrict)
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    @@index([status])
+    @@index([priority])
+    @@index([created_userId])
+    @@index([updated_userId])
+    @@index([assign_userId])
+}
+
+model Role {
+    id            String   @id @default(uuid()) @db.Uuid
+    name          String
+    create_action Boolean
+    edit_action   Boolean
+    view_action   Boolean
+    delete_action Boolean
+    isActive      Boolean  @default(true)
+    createdAt     DateTime @default(now())
+    updatedAt     DateTime @updatedAt
+    users         User[]
+}
