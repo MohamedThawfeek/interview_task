@@ -13,6 +13,7 @@ exports.createProduct = async (req, res) => {
     unit,
     unitPrice,
     assign_userId,
+    completedQuantity,
   } = req.body;
 
   try {
@@ -36,6 +37,7 @@ exports.createProduct = async (req, res) => {
         created_userId: id,
         updated_userId: id,
         assign_userId,
+        completedQuantity: Number(completedQuantity) || 0,
       },
     });
 
