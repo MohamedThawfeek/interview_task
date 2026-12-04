@@ -64,6 +64,7 @@ exports.getAllProduct = async (req, res) => {
     const [totalCount, orders] = await Promise.all([
       Prisma.productionOrder.count(),
       Prisma.productionOrder.findMany({
+        relationLoadStrategy: "join",
         skip,
         take: Number(limit),
         orderBy: { createdAt: "asc" },

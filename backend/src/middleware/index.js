@@ -44,6 +44,20 @@ exports.Authenticate = async (req, res, next) => {
     const user = await Prisma.user.findUnique({
       where: {
         id: payload.id,
+        isActive: true,
+      },
+      select: {
+        id: true,
+        roleId: true,
+        role: {
+          select: {
+            isActive: true,
+            create_action: true,
+            edit_action: true,
+            view_action: true,
+            delete_action: true,
+          },
+        },
       },
     });
 

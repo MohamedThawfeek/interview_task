@@ -193,6 +193,7 @@ exports.users = async (req, res) => {
     const [totalCount, data] = await Promise.all([
       Prisma.user.count(),
       Prisma.user.findMany({
+        relationLoadStrategy: "join",
         skip,
         take: Number(limit),
         select: {

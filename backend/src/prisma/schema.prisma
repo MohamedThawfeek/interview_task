@@ -1,5 +1,6 @@
 generator client {
-    provider = "prisma-client-js"
+    provider        = "prisma-client-js"
+    previewFeatures = ["relationJoins"]
 }
 
 datasource db {
@@ -91,6 +92,7 @@ model ProductionOrder {
     createdAt DateTime @default(now())
     updatedAt DateTime @updatedAt
 
+    @@index([createdAt])
     @@index([status])
     @@index([priority])
     @@index([created_userId])

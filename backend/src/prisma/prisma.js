@@ -9,6 +9,11 @@ if (!process.env.DATABASE_URL) {
 
 const adapter = new PrismaPg({
   connectionString: process.env.DATABASE_URL,
+  max: 5,
+  min: 1,
+  idleTimeoutMillis: 300_000, // Keep idle connections for 5 minutes
+  connectionTimeoutMillis: 5_000,
+  keepAlive: true,
 });
 
 const Prisma = new PrismaClient({ adapter });
