@@ -9,6 +9,7 @@ exports.createProduct = async (req, res) => {
     end_date,
     priority,
     status,
+    unit,
   } = req.body;
 
   try {
@@ -25,6 +26,7 @@ exports.createProduct = async (req, res) => {
         end_date,
         priority,
         status,
+        unit,
       },
     });
 
@@ -44,33 +46,61 @@ exports.createProduct = async (req, res) => {
 };
 
 exports.getAllProduct = async (req, res) => {
+  const { page = 1, limit = 10 } = req.query;
+  const skip = (Number(page) - 1) * Number(limit);
+
   try {
-    const orders = await Prisma.productionOrder.findMany({
-      orderBy: {
-        createdAt: "asc",
-      },
-    });
+    const [totalCount, orders] = await Promise.all([
+      Prisma.productionOrder.count(),
+      Prisma.productionOrder.findMany({
+        skip,
+        take: Number(limit),
+        orderBy: { createdAt: "asc" },
+        select: {
+          id: true,
+          orderNumber: true,
+          productName: true,
+          description: true,
+          quantity: true,
+          completedQuantity: true,
+          start_date: true,
+          end_date: true,
+          priority: true,
+          status: true,
+          unit: true,
+          assign_user: {
+            select: {
+              id: true,
+              name: true,
+            },
+          },
+        },
+      }),
+    ]);
 
     return {
       success: true,
       responseCode: 200,
       message: "Orders fetched successfully",
       data: orders,
+      currentPage: Number(page),
+      totalPages: Math.ceil(Number(totalCount) / Number(limit)),
+      totalCount,
+      limit: Number(limit),
     };
   } catch (error) {
     return {
       success: false,
       responseCode: 500,
       message: "Internal server error",
-      data: error,
     };
   }
 };
 
 exports.updateProduct = async (req, res) => {
   try {
-    const { id } = req.params;
     const {
+      id,
       productName,
       description,
       quantity,
@@ -78,8 +108,10 @@ exports.updateProduct = async (req, res) => {
       end_date,
       priority,
       status,
+      unit,
+      completedQuantity,
     } = req.body;
-    const updatedOrder = await Prisma.productionOrder.update({
+    await Prisma.productionOrder.update({
       where: {
         id,
       },
@@ -91,6 +123,8 @@ exports.updateProduct = async (req, res) => {
         end_date,
         priority,
         status,
+        unit,
+        completedQuantity,
       },
     });
     return {
@@ -120,6 +154,49 @@ exports.deleteProduct = async (req, res) => {
       success: true,
       responseCode: 200,
       message: "Product deleted successfully",
+    };
+  } catch (error) {
+    return {
+      success: false,
+      responseCode: 500,
+      message: "Internal server error",
+      data: error,
+    };
+  }
+};
+
+exports.detailsProduct = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const product = await Prisma.productionOrder.findUnique({
+      where: {
+        id,
+      },
+      select: {
+        id: true,
+        orderNumber: true,
+        productName: true,
+        description: true,
+        quantity: true,
+        completedQuantity: true,
+        start_date: true,
+        end_date: true,
+        priority: true,
+        status: true,
+        unit: true,
+        assign_user: {
+          select: {
+            id: true,
+            name: true,
+          },
+        },
+      },
+    });
+    return {
+      success: true,
+      responseCode: 200,
+      message: "Product fetched successfully",
+      data: product,
     };
   } catch (error) {
     return {

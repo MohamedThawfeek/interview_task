@@ -3,7 +3,7 @@ const yup = require("yup");
 const {
   create,
   list,
-  details,
+  detailsProduct,
   update,
   delete: deleteProduct,
   deleteProductImage,
@@ -45,7 +45,7 @@ exports.Products = async function (req, res) {
 exports.ProductDetails = async function (req, res) {
   try {
     await ProductIdParamSchema.validate(req.params, { abortEarly: false });
-    const response = await details(req);
+    const response = await detailsProduct(req);
     return res.status(response.responseCode).send(response);
   } catch (err) {
     if (err instanceof yup.ValidationError) {

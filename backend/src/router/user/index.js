@@ -20,7 +20,7 @@ router.post(
   [Authenticate, authorizeAccess("create")],
   UserRegister,
 );
-router.post("/logout", [Authenticate], UserLogout);
+router.get("/logout", [Authenticate], UserLogout);
 router.get("/all-users", [Authenticate, authorizeAccess("view")], Users);
 router.get(
   "/user-details",

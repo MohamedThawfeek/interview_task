@@ -13,8 +13,18 @@ const router = express.Router();
 
 router.post("/create", Authenticate, authorizeAccess("create"), ProductCreate);
 router.put("/update", Authenticate, authorizeAccess("edit"), ProductUpdate);
-router.delete("/delete", Authenticate, authorizeAccess("delete"), ProductDelete);
+router.delete(
+  "/delete/:id",
+  Authenticate,
+  authorizeAccess("delete"),
+  ProductDelete,
+);
 router.get("/products", Authenticate, authorizeAccess("view"), Products);
-router.get("/details", Authenticate, authorizeAccess("view"), ProductDetails);
+router.get(
+  "/details/:id",
+  Authenticate,
+  authorizeAccess("view"),
+  ProductDetails,
+);
 
 module.exports = router;

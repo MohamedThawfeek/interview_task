@@ -162,35 +162,46 @@ exports.userDetails = async (req, res) => {
 };
 
 exports.users = async (req, res) => {
+  const { page = 1, limit = 10 } = req.query;
+  const skip = (Number(page) - 1) * Number(limit);
+
   try {
-    const data = await Prisma.user.findMany({
-      select: {
-        id: true,
-        name: true,
-        email: true,
-        phone: true,
-        role: true,
-        employee_id: true,
-        isActive: true,
-        createdAt: true,
-      },
-      orderBy: {
-        createdAt: "asc",
-      },
-    });
+    const [totalCount, data] = await Promise.all([
+      Prisma.user.count(),
+      Prisma.user.findMany({
+        skip,
+        take: Number(limit),
+        select: {
+          id: true,
+          name: true,
+          email: true,
+          phone: true,
+          role: true,
+          employee_id: true,
+          isActive: true,
+          createdAt: true,
+        },
+        orderBy: {
+          createdAt: "asc",
+        },
+      }),
+    ]);
 
     return {
       success: true,
       responseCode: 200,
       message: "Users fetched successfully",
       data,
+      currentPage: Number(page),
+      totalPages: Math.ceil(totalCount / Number(limit)),
+      totalCount: Number(totalCount),
+      limit: Number(limit),
     };
   } catch (error) {
     return {
       success: false,
       responseCode: 500,
       message: "Internal server error",
-      data: error,
     };
   }
 };

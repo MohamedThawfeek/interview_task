@@ -10,7 +10,7 @@ const { authorizeAccess } = require("../../middleware/role_check");
 
 const router = express.Router();
 
-router.post("/create", Authenticate, authorizeAccess("create"), RoleCreate);
+router.post("/create", RoleCreate);
 router.get("/roles", Authenticate, authorizeAccess("view"), Roles);
 router.put("/update", Authenticate, authorizeAccess("edit"), RoleUpdate);
 router.delete("/delete", Authenticate, authorizeAccess("delete"), RoleDelete);

@@ -2,7 +2,7 @@ const yup = require("yup");
 
 const {
   createRole,
-  getRole,
+  getRoles,
   updateRole,
   deleteRole,
 } = require("../../handler/role");
@@ -32,7 +32,7 @@ exports.RoleCreate = async function (req, res) {
 
 exports.Roles = async function (req, res) {
   try {
-    const response = await getRole(req);
+    const response = await getRoles(req);
     return res.status(response.responseCode).send(response);
   } catch (err) {
     return res.status(500).json({ message: "Internal server error" });

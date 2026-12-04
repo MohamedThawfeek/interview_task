@@ -22,6 +22,29 @@ enum Priority {
     URGENT
 }
 
+enum Units {
+    PCS
+    KG
+    G
+    TON
+    LITER
+    ML
+    METER
+    CM
+    MM
+    SQM
+    CBM
+    SET
+    PAIR
+    BOX
+    CARTON
+    ROLL
+    BUNDLE
+    SHEET
+    DOZEN
+    BOTTLE
+}
+
 model User {
     id          String   @id @default(uuid()) @db.Uuid
     name        String
@@ -54,10 +77,10 @@ model ProductionOrder {
     end_date          DateTime
     priority          Priority              @default(MEDIUM)
     status            ProductionOrderStatus @default(DRAFT)
-
-    created_userId String @db.Uuid
-    updated_userId String @db.Uuid
-    assign_userId  String @db.Uuid
+    unit              Units                 @default(PCS)
+    created_userId    String                @db.Uuid
+    updated_userId    String                @db.Uuid
+    assign_userId     String                @db.Uuid
 
     created_user User @relation("ProductionOrderCreatedBy", fields: [created_userId], references: [id], onDelete: Restrict)
     updated_user User @relation("ProductionOrderUpdatedBy", fields: [updated_userId], references: [id], onDelete: Restrict)
