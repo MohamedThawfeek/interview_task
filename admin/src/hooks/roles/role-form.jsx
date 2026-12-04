@@ -4,7 +4,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import * as Yup from "yup";
 import ApiRequest from "../../service/axios";
 import getApiError from "../../utils/get-api-error";
-import useForm from "../use-form";
+import Formhandel from "../../components/properties/form/formhandel";
 
 const schema = Yup.object({
   name: Yup.string().trim().min(2).max(100).required("Role name is required"),
@@ -79,10 +79,10 @@ const useRoleForm = () => {
     }
   };
 
-  const form = useForm({
-    initialValues,
-    validationSchema: schema,
-    onSubmit: saveRole,
+  const form = Formhandel({
+    initialValue: initialValues,
+    schema,
+    submitFunction: saveRole,
   });
 
   return {

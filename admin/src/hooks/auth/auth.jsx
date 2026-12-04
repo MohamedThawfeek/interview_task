@@ -4,7 +4,7 @@ import { useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-hot-toast";
 import * as Yup from "yup";
-import useForm from "../use-form";
+import Formhandel from "../../components/properties/form/formhandel";
 import { setUserDetails } from "../../redux/slice/auth";
 
 const initialValue = {
@@ -67,10 +67,10 @@ const useAuth = () => {
     values,
     setFieldValue,
     resetForm,
-  } = useForm({
-    initialValues: initialValue,
-    validationSchema: loginSchema,
-    onSubmit,
+  } = Formhandel({
+    initialValue,
+    schema: loginSchema,
+    submitFunction: onSubmit,
   });
 
   const validationCheck = () => {

@@ -351,12 +351,17 @@ exports.userList = async (req, res) => {
         isActive: true,
       },
       orderBy: {
-        name: "asc",
+        employee_id: "asc",
       },
       select: {
         id: true,
         name: true,
         employee_id: true,
+        role: {
+          select: {
+            name: true,
+          },
+        },
       },
     });
     return {

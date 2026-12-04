@@ -4,7 +4,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import * as Yup from "yup";
 import ApiRequest from "../../service/axios";
 import getApiError from "../../utils/get-api-error";
-import useForm from "../use-form";
+import Formhandel from "../../components/properties/form/formhandel";
 
 const userFields = {
   name: Yup.string().trim().min(2).max(120).required("Name is required"),
@@ -53,13 +53,12 @@ const useUserForm = () => {
 
     const loadRoles = async () => {
       try {
-        const response = await ApiRequest.get("/role/roles", {
-          params: { page: 1, limit: 100 },
+        const response = await ApiRequest.get("/role/role-list", {
           signal: controller.signal,
         });
 
         if (response.success) {
-          setRoles(response.data.filter((role) => role.isActive));
+          setRoles(response.data);
         }
       } catch (error) {
         if (error.code !== "ERR_CANCELED") {
@@ -126,7 +125,9 @@ const useUserForm = () => {
 
       toast.success(
         response.message ||
-          (isEditing ? "User updated successfully" : "User created successfully"),
+          (isEditing
+            ? "User updated successfully"
+            : "User created successfully"),
       );
       navigate("/users");
     } catch (error) {
@@ -139,10 +140,10 @@ const useUserForm = () => {
     }
   };
 
-  const form = useForm({
-    initialValues,
-    validationSchema: isEditing ? editSchema : createSchema,
-    onSubmit: saveUser,
+  const form = Formhandel({
+    initialValue: initialValues,
+    schema: isEditing ? editSchema : createSchema,
+    submitFunction: saveUser,
   });
 
   return {

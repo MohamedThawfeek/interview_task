@@ -4,7 +4,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import * as Yup from "yup";
 import ApiRequest from "../../service/axios";
 import getApiError from "../../utils/get-api-error";
-import useForm from "../use-form";
+import Formhandel from "../../components/properties/form/formhandel";
 
 export const priorities = ["LOW", "MEDIUM", "HIGH", "URGENT"];
 export const statuses = [
@@ -108,13 +108,12 @@ const useOrderForm = () => {
 
     const loadUsers = async () => {
       try {
-        const response = await ApiRequest.get("/user/all-users", {
-          params: { page: 1, limit: 100 },
+        const response = await ApiRequest.get("/user/user-list", {
           signal: controller.signal,
         });
 
         if (response.success) {
-          setUsers(response.data.filter((user) => user.isActive));
+          setUsers(response.data);
         }
       } catch (error) {
         if (error.code !== "ERR_CANCELED") {
@@ -196,7 +195,9 @@ const useOrderForm = () => {
 
       toast.success(
         response.message ||
-          (isEditing ? "Order updated successfully" : "Order created successfully"),
+          (isEditing
+            ? "Order updated successfully"
+            : "Order created successfully"),
       );
       navigate("/order");
     } catch (error) {
@@ -209,15 +210,14 @@ const useOrderForm = () => {
     }
   };
 
-  const form = useForm({
-    initialValues,
-    validationSchema: schema,
-    onSubmit: saveOrder,
+  const form = Formhandel({
+    initialValue: initialValues,
+    schema,
+    submitFunction: saveOrder,
   });
 
   const total =
-    (Number(form.values.quantity) || 0) *
-    (Number(form.values.unitPrice) || 0);
+    (Number(form.values.quantity) || 0) * (Number(form.values.unitPrice) || 0);
 
   return {
     form,

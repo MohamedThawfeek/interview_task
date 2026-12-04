@@ -80,7 +80,7 @@ const AddOrder = () => {
             disabled={loadingUsers}
             options={users.map((user) => ({
               value: user.id,
-              label: `${user.name} (${user.employee_id})`,
+              label: `${user.name} (${user.employee_id} - ${user.role.name})`,
             }))}
           />
           <FormInput
@@ -127,7 +127,9 @@ const AddOrder = () => {
             type="number"
           />
           <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
-            <p className="text-sm font-semibold text-slate-600">Estimated total</p>
+            <p className="text-sm font-semibold text-slate-600">
+              Estimated total
+            </p>
             <p className="mt-2 text-2xl font-bold text-slate-950">
               {total.toLocaleString("en-IN", {
                 minimumFractionDigits: 2,

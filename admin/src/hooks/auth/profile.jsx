@@ -5,7 +5,7 @@ import * as Yup from "yup";
 import { setUserDetails } from "../../redux/slice/auth";
 import ApiRequest from "../../service/axios";
 import getApiError from "../../utils/get-api-error";
-import useForm from "../use-form";
+import Formhandel from "../../components/properties/form/formhandel";
 
 const profileSchema = Yup.object({
   name: Yup.string()
@@ -136,16 +136,16 @@ const useProfile = () => {
     }
   };
 
-  const profileForm = useForm({
-    initialValues,
-    validationSchema: profileSchema,
-    onSubmit: updateProfile,
+  const profileForm = Formhandel({
+    initialValue: initialValues,
+    schema: profileSchema,
+    submitFunction: updateProfile,
   });
 
-  const passwordForm = useForm({
-    initialValues: { password: "", confirmPassword: "" },
-    validationSchema: passwordSchema,
-    onSubmit: updatePassword,
+  const passwordForm = Formhandel({
+    initialValue: { password: "", confirmPassword: "" },
+    schema: passwordSchema,
+    submitFunction: updatePassword,
   });
 
   return {
