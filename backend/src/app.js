@@ -6,7 +6,7 @@ const helmet = require("helmet");
 const compression = require("compression");
 const { rateLimit } = require("express-rate-limit");
 const Routes = require("./router");
-
+const cookieParser = require("cookie-parser");
 const app = express();
 
 app.use(
@@ -30,6 +30,7 @@ app.use(compression());
 app.use(helmet());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+app.use(cookieParser());
 
 const limiter = rateLimit({
   windowMs: 1 * 60 * 1000, // 15 minutes
