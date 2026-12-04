@@ -9,6 +9,8 @@ const {
   userDetails,
   users,
   deleteUser,
+  authentication,
+  userList,
 } = require("../../handler/auth");
 
 const {
@@ -16,6 +18,7 @@ const {
   UserRegisterSchema,
   UpdateUserSchema,
   UpdatePasswordSchema,
+  UserIdParamSchema,
 } = require("../../utils/validation/user");
 
 exports.UserRegister = async function (req, res) {
@@ -70,9 +73,15 @@ exports.UserLogout = async function (req, res) {
 
 exports.UserDetails = async function (req, res) {
   try {
+    if (req.params.id) {
+      await UserIdParamSchema.validate(req.params, { abortEarly: false });
+    }
     const response = await userDetails(req);
     return res.status(response.responseCode).send(response);
   } catch (err) {
+    if (err instanceof yup.ValidationError) {
+      return res.status(400).json({ message: err.errors[0] });
+    }
     return res.status(500).json({ message: "Internal server error" });
   }
 };
@@ -88,6 +97,9 @@ exports.Users = async function (req, res) {
 
 exports.UserUpdate = async function (req, res) {
   try {
+    if (req.params.id) {
+      await UserIdParamSchema.validate(req.params, { abortEarly: false });
+    }
     await UpdateUserSchema.validate(req.body, { abortEarly: false });
     const response = await update(req);
     return res.status(response.responseCode).send(response);
@@ -123,6 +135,24 @@ exports.UserPasswordUpdate = async function (req, res) {
 exports.UserDelete = async function (req, res) {
   try {
     const response = await deleteUser(req);
+    return res.status(response.responseCode).send(response);
+  } catch (err) {
+    return res.status(500).json({ message: "Internal server error" });
+  }
+};
+
+exports.Authentication = async function (req, res) {
+  try {
+    const response = await authentication(req);
+    return res.status(response.responseCode).send(response);
+  } catch (err) {
+    return res.status(500).json({ message: "Internal server error" });
+  }
+};
+
+exports.UserList = async function (req, res) {
+  try {
+    const response = await userList(req);
     return res.status(response.responseCode).send(response);
   } catch (err) {
     return res.status(500).json({ message: "Internal server error" });

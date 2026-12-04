@@ -113,15 +113,45 @@ exports.getAllProduct = async (req, res) => {
 
 exports.updateProduct = async (req, res) => {
   try {
+    const {
+      id,
+      unitPrice,
+      quantity,
+      completedQuantity,
+      ...changes
+    } = req.body;
+    const currentOrder = await Prisma.productionOrder.findUnique({
+      where: { id },
+      select: { unitPrice: true, quantity: true },
+    });
+
+    if (!currentOrder) {
+      return {
+        success: false,
+        responseCode: 404,
+        message: "Order not found",
+      };
+    }
+
+    const nextUnitPrice =
+      unitPrice === undefined ? Number(currentOrder.unitPrice) : Number(unitPrice);
+    const nextQuantity =
+      quantity === undefined ? Number(currentOrder.quantity) : Number(quantity);
+
     await Prisma.productionOrder.update({
       where: {
-        id: req.body.id,
+        id,
       },
       data: {
-        ...req.body,
+        ...changes,
+        ...(unitPrice !== undefined && { unitPrice: nextUnitPrice }),
+        ...(quantity !== undefined && { quantity: nextQuantity }),
+        ...(completedQuantity !== undefined && {
+          completedQuantity: Number(completedQuantity),
+        }),
         updated_userId: req.id,
-        ...((req.body.unitPrice || req.body.quantity) && {
-          totalAmount: Number(req.body.unitPrice) * Number(req.body.quantity),
+        ...((unitPrice !== undefined || quantity !== undefined) && {
+          totalAmount: nextUnitPrice * nextQuantity,
         }),
       },
     });
@@ -182,6 +212,8 @@ exports.detailsProduct = async (req, res) => {
         priority: true,
         status: true,
         unit: true,
+        unitPrice: true,
+        totalAmount: true,
         assign_user: {
           select: {
             id: true,

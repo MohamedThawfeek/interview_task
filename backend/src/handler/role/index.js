@@ -79,6 +79,43 @@ exports.getRoles = async (req, res) => {
   }
 };
 
+exports.getRole = async (req, res) => {
+  try {
+    const data = await Prisma.role.findUnique({
+      where: { id: req.params.id },
+      select: {
+        id: true,
+        name: true,
+        create_action: true,
+        edit_action: true,
+        view_action: true,
+        delete_action: true,
+        isActive: true,
+      },
+    });
+
+    return data
+      ? {
+          success: true,
+          responseCode: 200,
+          message: "Role fetched successfully",
+          data,
+        }
+      : {
+          success: false,
+          responseCode: 404,
+          message: "Role not found",
+        };
+  } catch (error) {
+    return {
+      success: false,
+      responseCode: 500,
+      message: "Internal server error",
+      data: error,
+    };
+  }
+};
+
 exports.updateRole = async (req, res) => {
   const {
     id,
@@ -126,6 +163,36 @@ exports.deleteRole = async (req, res) => {
       success: true,
       responseCode: 200,
       message: "Role deleted successfully",
+    };
+  } catch (error) {
+    return {
+      success: false,
+      responseCode: 500,
+      message: "Internal server error",
+      data: error,
+    };
+  }
+};
+
+exports.roleList = async (req, res) => {
+  try {
+    const data = await Prisma.role.findMany({
+      where: {
+        isActive: true,
+      },
+      orderBy: {
+        name: "asc",
+      },
+      select: {
+        id: true,
+        name: true,
+      },
+    });
+    return {
+      success: true,
+      responseCode: 200,
+      message: "Role list fetched successfully",
+      data,
     };
   } catch (error) {
     return {

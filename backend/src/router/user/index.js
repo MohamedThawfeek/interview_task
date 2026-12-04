@@ -8,6 +8,8 @@ const {
   UserUpdate,
   UserPasswordUpdate,
   UserDelete,
+  Authentication,
+  UserList,
 } = require("../../controller/auth");
 const { Authenticate } = require("../../middleware");
 const { authorizeAccess } = require("../../middleware/role_check");
@@ -27,12 +29,20 @@ router.get(
   [Authenticate, authorizeAccess("view")],
   UserDetails,
 );
+router.get(
+  "/details/:id",
+  [Authenticate, authorizeAccess("view")],
+  UserDetails,
+);
 router.put("/update", [Authenticate, authorizeAccess("edit")], UserUpdate);
+router.put("/update/:id", [Authenticate, authorizeAccess("edit")], UserUpdate);
 router.put(
   "/update-password",
   [Authenticate, authorizeAccess("edit")],
   UserPasswordUpdate,
 );
 router.delete("/delete", [Authenticate, authorizeAccess("delete")], UserDelete);
+router.get("/auth-check", [Authenticate], Authentication);
+router.get("/user-list", [Authenticate, authorizeAccess("view")], UserList);
 
 module.exports = router;

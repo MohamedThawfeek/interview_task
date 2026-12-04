@@ -1,0 +1,37 @@
+[
+    {
+        "name": "Karthik Raj",
+        "email": "karthik.raj@example.com",
+        "password": "12345678!",
+        "phone": "9876543215",
+        "roleId": "c5ecc0f7-ee0a-4259-bd23-a638ae1d8af8"
+    },
+    {
+        "name": "Praveen Kumar",
+        "email": "praveen.kumar@example.com",
+        "password": "12345678!",
+        "phone": "9876543216",
+        "roleId": "c5ecc0f7-ee0a-4259-bd23-a638ae1d8af8"
+    },
+    {
+        "name": "Santhosh Kumar",
+        "email": "santhosh.kumar@example.com",
+        "password": "12345678!",
+        "phone": "9876543217",
+        "roleId": "c5ecc0f7-ee0a-4259-bd23-a638ae1d8af8"
+    },
+    {
+        "name": "Dinesh Kumar",
+        "email": "dinesh.kumar@example.com",
+        "password": "12345678!",
+        "phone": "9876543218",
+        "roleId": "c5ecc0f7-ee0a-4259-bd23-a638ae1d8af8"
+    },
+    {
+        "name": "Ajith Kumar",
+        "email": "ajith.kumar@example.com",
+        "password": "12345678!",
+        "phone": "9876543219",
+        "roleId": "c5ecc0f7-ee0a-4259-bd23-a638ae1d8af8"
+    }
+]

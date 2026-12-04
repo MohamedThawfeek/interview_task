@@ -134,7 +134,7 @@ exports.logout = async (req, res) => {
 };
 
 exports.userDetails = async (req, res) => {
-  const { id } = req;
+  const id = req.params?.id || req.id;
   try {
     const data = await Prisma.user.findUnique({
       where: {
@@ -237,7 +237,7 @@ exports.users = async (req, res) => {
 };
 
 exports.update = async (req, res) => {
-  const { id } = req;
+  const id = req.params?.id || req.id;
   const { name, email, phone, roleId } = req.body;
 
   try {
@@ -311,6 +311,59 @@ exports.deleteUser = async (req, res) => {
       success: true,
       responseCode: 200,
       message: "User deleted successfully",
+    };
+  } catch (error) {
+    return {
+      success: false,
+      responseCode: 500,
+      message: "Internal server error",
+      data: error,
+    };
+  }
+};
+
+exports.authentication = async (req, res) => {
+  try {
+    return {
+      success: true,
+      responseCode: 200,
+      message: "User authenticated successfully",
+      data: {
+        isAuthenticated: true,
+      },
+    };
+  } catch (error) {
+    return {
+      success: false,
+      responseCode: 500,
+      message: "Internal server error",
+      data: {
+        isAuthenticated: false,
+      },
+    };
+  }
+};
+
+exports.userList = async (req, res) => {
+  try {
+    const data = await Prisma.user.findMany({
+      where: {
+        isActive: true,
+      },
+      orderBy: {
+        name: "asc",
+      },
+      select: {
+        id: true,
+        name: true,
+        employee_id: true,
+      },
+    });
+    return {
+      success: true,
+      responseCode: 200,
+      message: "User list fetched successfully",
+      data,
     };
   } catch (error) {
     return {
