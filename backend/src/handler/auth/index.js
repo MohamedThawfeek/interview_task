@@ -6,6 +6,21 @@ exports.create = async (req, res) => {
   const { name, email, password, phone, roleId } = req.body;
 
   try {
+    const checkRoleExists = await Prisma.role.findUnique({
+      where: {
+        id: roleId,
+        isActive: true,
+      },
+    });
+
+    if (!checkRoleExists) {
+      return {
+        success: false,
+        responseCode: 404,
+        message: "Role not found",
+      };
+    }
+
     const employeeCount = await Prisma.user.count();
 
     const employee_id = `EMP${String(employeeCount + 1).padStart(3, "0")}`;
@@ -130,7 +145,16 @@ exports.userDetails = async (req, res) => {
         name: true,
         email: true,
         phone: true,
-        roleId: true,
+        role: {
+          select: {
+            id: true,
+            name: true,
+            create_action: true,
+            edit_action: true,
+            view_action: true,
+            delete_action: true,
+          },
+        },
         employee_id: true,
         isActive: true,
         createdAt: true,
@@ -176,7 +200,12 @@ exports.users = async (req, res) => {
           name: true,
           email: true,
           phone: true,
-          role: true,
+          role: {
+            select: {
+              id: true,
+              name: true,
+            },
+          },
           employee_id: true,
           isActive: true,
           createdAt: true,

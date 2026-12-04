@@ -1,7 +1,7 @@
 const router = require("express").Router();
 
-const product = require("./role");
-const user = require("./role");
+const product = require("./product");
+const user = require("./user");
 const role = require("./role");
 
 router.use("/role", role);

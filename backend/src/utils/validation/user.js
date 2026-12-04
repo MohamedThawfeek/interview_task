@@ -10,6 +10,10 @@ const credentials = {
     .required("Email is required"),
 
   phone: yup.string().required("Phone is required"),
+  roleId: yup
+    .string()
+    .uuid("Role ID must be a valid UUID")
+    .required("Role ID is required"),
 };
 
 exports.UserRegisterSchema = yup.object({

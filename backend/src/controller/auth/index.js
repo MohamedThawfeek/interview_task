@@ -14,7 +14,7 @@ const {
 const {
   LoginSchema,
   UserRegisterSchema,
-  UserUpdateSchema,
+  UpdateUserSchema,
   UpdatePasswordSchema,
 } = require("../../utils/validation/user");
 
@@ -88,7 +88,7 @@ exports.Users = async function (req, res) {
 
 exports.UserUpdate = async function (req, res) {
   try {
-    await UserUpdateSchema.validate(req.body, { abortEarly: false });
+    await UpdateUserSchema.validate(req.body, { abortEarly: false });
     const response = await update(req);
     return res.status(response.responseCode).send(response);
   } catch (err) {

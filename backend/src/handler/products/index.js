@@ -1,6 +1,7 @@
 const { Prisma } = require("../../prisma/prisma");
 
 exports.createProduct = async (req, res) => {
+  const { id } = req;
   const {
     productName,
     description,
@@ -10,11 +11,14 @@ exports.createProduct = async (req, res) => {
     priority,
     status,
     unit,
+    unitPrice,
+    assign_userId,
   } = req.body;
 
   try {
     const getOrderCount = await Prisma.productionOrder.count();
     const orderNumber = `ORD-${String(getOrderCount + 1).padStart(3, "0")}`;
+    const price = Number(unitPrice) * Number(quantity);
 
     await Prisma.productionOrder.create({
       data: {
@@ -27,6 +31,11 @@ exports.createProduct = async (req, res) => {
         priority,
         status,
         unit,
+        unitPrice: Number(unitPrice),
+        totalAmount: Number(price),
+        created_userId: id,
+        updated_userId: id,
+        assign_userId,
       },
     });
 
@@ -68,6 +77,8 @@ exports.getAllProduct = async (req, res) => {
           priority: true,
           status: true,
           unit: true,
+          unitPrice: true,
+          totalAmount: true,
           assign_user: {
             select: {
               id: true,
@@ -99,32 +110,16 @@ exports.getAllProduct = async (req, res) => {
 
 exports.updateProduct = async (req, res) => {
   try {
-    const {
-      id,
-      productName,
-      description,
-      quantity,
-      start_date,
-      end_date,
-      priority,
-      status,
-      unit,
-      completedQuantity,
-    } = req.body;
     await Prisma.productionOrder.update({
       where: {
-        id,
+        id: req.body.id,
       },
       data: {
-        productName,
-        description,
-        quantity,
-        start_date,
-        end_date,
-        priority,
-        status,
-        unit,
-        completedQuantity,
+        ...req.body,
+        updated_userId: req.id,
+        ...((req.body.unitPrice || req.body.quantity) && {
+          totalAmount: Number(req.body.unitPrice) * Number(req.body.quantity),
+        }),
       },
     });
     return {
