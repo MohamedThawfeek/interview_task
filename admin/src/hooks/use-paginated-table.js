@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import ApiRequest from "../service/axios";
 
 const getErrorMessage = (error) => {
@@ -61,6 +61,73 @@ const usePaginatedTable = (endpoint, initialPageSize = 10) => {
     setCurrentPage(1);
   };
 
+  const applyRealtimeChange = useCallback(
+    (payload) => {
+      const changedRow = payload.new;
+      const deletedRow = payload.old;
+
+      if (payload.eventType === "UPDATE") {
+        setRows((currentRows) =>
+          currentRows.map((row) => {
+            if (row.id !== changedRow.id) return row;
+
+            const nextRow = { ...row, ...changedRow };
+
+            // Postgres change payloads do not include Prisma relations.
+            if (
+              row.assign_user &&
+              row.assign_user.id === changedRow.assign_userId
+            ) {
+              nextRow.assign_user = row.assign_user;
+            } else if (!("assign_user" in changedRow)) {
+              nextRow.assign_user = null;
+            }
+
+            return nextRow;
+          }),
+        );
+      }
+
+      if (payload.eventType === "INSERT") {
+        setRows((currentRows) => {
+          const rowAlreadyExists = currentRows.some(
+            (row) => row.id === changedRow.id,
+          );
+          const hasSpace = currentRows.length < pageSize;
+
+          if (rowAlreadyExists || currentPage !== totalPages || !hasSpace) {
+            return currentRows;
+          }
+
+          return [...currentRows, changedRow];
+        });
+
+        setTotalCount((count) => {
+          const nextCount = count + 1;
+          setTotalPages(Math.max(Math.ceil(nextCount / pageSize), 1));
+          return nextCount;
+        });
+      }
+
+      if (payload.eventType === "DELETE") {
+        setRows((currentRows) =>
+          currentRows.filter((row) => row.id !== deletedRow.id),
+        );
+
+        setTotalCount((count) => {
+          const nextCount = Math.max(count - 1, 0);
+          const nextTotalPages = Math.max(Math.ceil(nextCount / pageSize), 1);
+
+          setTotalPages(nextTotalPages);
+          setCurrentPage((page) => Math.min(page, nextTotalPages));
+
+          return nextCount;
+        });
+      }
+    },
+    [currentPage, pageSize, totalPages],
+  );
+
   return {
     rows,
     currentPage,
@@ -71,6 +138,7 @@ const usePaginatedTable = (endpoint, initialPageSize = 10) => {
     error,
     setCurrentPage,
     changePageSize,
+    applyRealtimeChange,
     retry: () => setRequestVersion((version) => version + 1),
   };
 };
