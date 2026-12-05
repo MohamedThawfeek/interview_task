@@ -90,11 +90,9 @@ const useProfile = () => {
 
     try {
       setSaving(true);
-      const response = await ApiRequest.put("/user/update", {
+      const response = await ApiRequest.put("/user/update-current-user", {
         name: values.name.trim(),
-        email: values.email.trim().toLowerCase(),
         phone: values.phone.trim(),
-        roleId,
       });
 
       if (!response.success) {
@@ -157,8 +155,7 @@ const useProfile = () => {
     showPassword,
     showConfirmPassword,
     togglePassword: () => setShowPassword((visible) => !visible),
-    toggleConfirmPassword: () =>
-      setShowConfirmPassword((visible) => !visible),
+    toggleConfirmPassword: () => setShowConfirmPassword((visible) => !visible),
     profileForm,
     passwordForm,
   };

@@ -2,8 +2,11 @@ import { useLayoutEffect, useState } from "react";
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 import ApiRequest from "../../service/axios";
 import { Bars } from "react-loader-spinner";
+import { useDispatch } from "react-redux";
+import { setUserDetails } from "../../redux/slice/auth";
 
 const PrivateRoute = () => {
+  const dispatch = useDispatch();
   const [isAuthenticated, setIsAuthenticated] = useState(null);
   const location = useLocation();
 
@@ -11,8 +14,14 @@ const PrivateRoute = () => {
     const checkAuth = async () => {
       try {
         const { data } = await ApiRequest.get("/user/auth-check");
-
         setIsAuthenticated(data.isAuthenticated);
+
+        if (data.isAuthenticated) {
+          const refreshedProfile = await ApiRequest.get("/user/user-details");
+          if (refreshedProfile.success) {
+            dispatch(setUserDetails(refreshedProfile.data));
+          }
+        }
       } catch {
         setIsAuthenticated(false);
       }
