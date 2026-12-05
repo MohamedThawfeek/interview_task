@@ -1,3 +1,4 @@
+import { useSelector } from "react-redux";
 import DataTable from "../../components/properties/table/data-table";
 import TablePageHeader from "../../components/properties/table/table-page-header";
 import TableRowActions from "../../components/properties/table/table-row-actions";
@@ -12,7 +13,7 @@ const formatDate = (value) =>
       }).format(new Date(value))
     : "—";
 
-const getUserColumns = () => [
+const getUserColumns = (deleteAction, editAction) => [
   {
     key: "user",
     header: "User",
@@ -31,9 +32,7 @@ const getUserColumns = () => [
           </span>
           <div>
             <p className="font-semibold text-slate-900">{user.name}</p>
-            <p className="mt-0.5 text-xs text-slate-400">
-              {user.employee_id}
-            </p>
+            <p className="mt-0.5 text-xs text-slate-400">{user.employee_id}</p>
           </div>
         </div>
       );
@@ -89,19 +88,24 @@ const getUserColumns = () => [
     header: "Actions",
     render: (user) => (
       <TableRowActions
-        canDelete={false}
+        canDelete={deleteAction}
         deleteDisabledReason="The current API cannot delete a selected user"
         deleteLabel={`Delete ${user.name}`}
         editLabel={`Edit ${user.name}`}
         editTo={`/users/${user.id}/edit`}
+        canEdit={editAction}
       />
     ),
   },
 ];
 
 const Users = () => {
+  const { user_details } = useSelector((state) => state.auth);
   const table = useUsers();
-  const columns = getUserColumns();
+  const columns = getUserColumns(
+    user_details.role.delete_action,
+    user_details.role.edit_action,
+  );
 
   return (
     <section className="flex h-full min-h-0 flex-col overflow-hidden">

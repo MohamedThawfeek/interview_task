@@ -9,12 +9,13 @@ const TableRowActions = ({
   deleteLabel,
   deleting,
   onDelete,
+  canEdit = true,
 }) => (
   <div className="flex items-center gap-2">
     <Link
       aria-label={editLabel}
-      className="inline-grid size-9 place-items-center rounded-lg border border-slate-300 text-slate-500 transition hover:border-teal-300 hover:bg-teal-50 hover:text-teal-700"
-      to={editTo}
+      className={`inline-grid size-9 place-items-center rounded-lg border  ${!canEdit ? "cursor-not-allowed border-slate-200 bg-slate-50 text-slate-300" : "hover:border-teal-300 hover:bg-teal-50 hover:text-teal-700 text-slate-500 border-slate-300  transition "}`}
+      to={canEdit ? editTo : "#"}
     >
       <FiEdit2 className="size-4" aria-hidden="true" />
     </Link>
