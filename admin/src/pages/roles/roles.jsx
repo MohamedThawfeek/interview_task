@@ -8,9 +8,7 @@ import useRoles from "../../hooks/roles/roles";
 const Permission = ({ allowed, label }) => (
   <span
     className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold ${
-      allowed
-        ? "bg-emerald-50 text-emerald-700"
-        : "bg-slate-100 text-slate-400"
+      allowed ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-400"
     }`}
   >
     {allowed ? (
@@ -22,7 +20,7 @@ const Permission = ({ allowed, label }) => (
   </span>
 );
 
-const getRoleColumns = ({ canDelete, deletingId, onDelete }) => [
+const getRoleColumns = ({ canDelete, canEdit, deletingId, onDelete }) => [
   {
     key: "name",
     header: "Role name",
@@ -76,6 +74,7 @@ const getRoleColumns = ({ canDelete, deletingId, onDelete }) => [
         deleting={deletingId === role.id}
         editLabel={`Edit ${role.name}`}
         editTo={`/roles/${role.id}/edit`}
+        canEdit={canEdit}
         onDelete={() => onDelete(role)}
       />
     ),
@@ -84,11 +83,14 @@ const getRoleColumns = ({ canDelete, deletingId, onDelete }) => [
 
 const Roles = () => {
   const table = useRoles();
-  const canDelete = useSelector(
-    (state) => state.auth.user_details?.role?.delete_action,
-  );
+  const { user_details } = useSelector((state) => state.auth);
+  const canDelete = user_details?.role?.delete_action;
+  const canEdit = user_details?.role?.edit_action;
+  const canAdd = user_details?.role?.create_action;
+
   const columns = getRoleColumns({
     canDelete: Boolean(canDelete),
+    canEdit: Boolean(canEdit),
     deletingId: table.deletingId,
     onDelete: table.deleteRole,
   });
@@ -101,6 +103,7 @@ const Roles = () => {
         description="Review role permissions and availability."
         eyebrow="Access control"
         title="Roles"
+        show={canAdd}
       />
 
       <DataTable

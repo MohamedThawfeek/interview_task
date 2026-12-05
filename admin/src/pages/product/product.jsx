@@ -38,7 +38,7 @@ const statusClasses = {
   CANCELLED: "bg-rose-50 text-rose-700",
 };
 
-const getOrderColumns = ({ canDelete, deletingId, onDelete }) => [
+const getOrderColumns = ({ canDelete, canEdit, deletingId, onDelete }) => [
   {
     key: "order",
     header: "Order",
@@ -151,6 +151,7 @@ const getOrderColumns = ({ canDelete, deletingId, onDelete }) => [
         deleting={deletingId === order.id}
         editLabel={`Edit ${order.orderNumber}`}
         editTo={`/order/${order.id}/edit`}
+        canEdit={canEdit}
         onDelete={() => onDelete(order)}
       />
     ),
@@ -158,12 +159,15 @@ const getOrderColumns = ({ canDelete, deletingId, onDelete }) => [
 ];
 
 const Orders = () => {
+  const { user_details } = useSelector((state) => state.auth);
   const table = useOrders();
-  const canDelete = useSelector(
-    (state) => state.auth.user_details?.role?.delete_action,
-  );
+  const canDelete = user_details?.role?.delete_action;
+  const canEdit = user_details?.role?.edit_action;
+  const canAdd = user_details?.role?.create_action;
+
   const columns = getOrderColumns({
     canDelete: Boolean(canDelete),
+    canEdit: Boolean(canEdit),
     deletingId: table.deletingId,
     onDelete: table.deleteOrder,
   });
@@ -176,6 +180,7 @@ const Orders = () => {
         description="Track production progress, priority, and delivery timelines."
         eyebrow="Production"
         title="Orders"
+        show={Boolean(canAdd)}
       />
 
       <DataTable

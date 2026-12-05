@@ -73,7 +73,7 @@ exports.RoleUpdate = async function (req, res) {
 
 exports.RoleDelete = async function (req, res) {
   try {
-    await RoleDeleteSchema.validate(req.body, { abortEarly: false });
+    await RoleDeleteSchema.validate(req.params, { abortEarly: false });
     const response = await deleteRole(req);
     return res.status(response.responseCode).send(response);
   } catch (err) {

@@ -13,7 +13,7 @@ const formatDate = (value) =>
       }).format(new Date(value))
     : "—";
 
-const getUserColumns = (deleteAction, editAction) => [
+const getUserColumns = (deleteAction, editAction, deletingId, onDelete) => [
   {
     key: "user",
     header: "User",
@@ -89,11 +89,12 @@ const getUserColumns = (deleteAction, editAction) => [
     render: (user) => (
       <TableRowActions
         canDelete={deleteAction}
-        deleteDisabledReason="The current API cannot delete a selected user"
         deleteLabel={`Delete ${user.name}`}
+        deleting={deletingId === user.id}
         editLabel={`Edit ${user.name}`}
         editTo={`/users/${user.id}/edit`}
         canEdit={editAction}
+        onDelete={() => onDelete(user)}
       />
     ),
   },
@@ -102,9 +103,14 @@ const getUserColumns = (deleteAction, editAction) => [
 const Users = () => {
   const { user_details } = useSelector((state) => state.auth);
   const table = useUsers();
+  const canDelete = user_details?.role?.delete_action;
+  const canEdit = user_details?.role?.edit_action;
+  const canAdd = user_details?.role?.create_action;
   const columns = getUserColumns(
-    user_details.role.delete_action,
-    user_details.role.edit_action,
+    canDelete,
+    canEdit,
+    table.deletingId,
+    table.deleteUser,
   );
 
   return (
@@ -115,6 +121,7 @@ const Users = () => {
         description="View your team members, roles, and account status."
         eyebrow="Team management"
         title="Users"
+        show={canAdd}
       />
 
       <DataTable

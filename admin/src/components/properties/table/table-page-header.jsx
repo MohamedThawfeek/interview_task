@@ -1,7 +1,14 @@
 import { FiPlus } from "react-icons/fi";
 import { Link } from "react-router-dom";
 
-const TablePageHeader = ({ eyebrow, title, description, addTo, addLabel }) => (
+const TablePageHeader = ({
+  eyebrow,
+  title,
+  description,
+  addTo,
+  addLabel,
+  show,
+}) => (
   <div className="mb-6 flex items-center justify-between gap-4">
     <div>
       <p className="text-sm font-semibold uppercase tracking-[0.16em] text-teal-700">
@@ -13,13 +20,15 @@ const TablePageHeader = ({ eyebrow, title, description, addTo, addLabel }) => (
       <p className="mt-2 text-base text-slate-500">{description}</p>
     </div>
 
-    <Link
-      className="flex h-11 shrink-0 items-center gap-2 rounded-xl bg-slate-950 px-4 text-sm font-semibold text-white shadow-lg shadow-slate-950/10 transition hover:bg-slate-800"
-      to={addTo}
-    >
-      <FiPlus className="size-4" aria-hidden="true" />
-      {addLabel}
-    </Link>
+    {show && (
+      <Link
+        className="flex h-11 shrink-0 items-center gap-2 rounded-xl bg-slate-950 px-4 text-sm font-semibold text-white shadow-lg shadow-slate-950/10 transition hover:bg-slate-800"
+        to={addTo}
+      >
+        <FiPlus className="size-4" aria-hidden="true" />
+        {addLabel}
+      </Link>
+    )}
   </div>
 );
 

@@ -11,15 +11,9 @@ const useRoles = () => {
   const applyRealtimeChange = table.applyRealtimeChange;
 
   const deleteRole = async (role) => {
-    if (!window.confirm(`Delete the ${role.name} role? This action cannot be undone.`)) {
-      return;
-    }
-
     try {
       setDeletingId(role.id);
-      const response = await ApiRequest.delete("/role/delete", {
-        data: { id: role.id },
-      });
+      const response = await ApiRequest.delete(`/role/delete/${role.id}`);
 
       if (!response.success) {
         throw new Error(response.message || "Unable to delete role");

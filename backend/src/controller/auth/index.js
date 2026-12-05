@@ -134,9 +134,17 @@ exports.UserPasswordUpdate = async function (req, res) {
 
 exports.UserDelete = async function (req, res) {
   try {
+    await UserIdParamSchema.validate(req.params, { abortEarly: false });
     const response = await deleteUser(req);
     return res.status(response.responseCode).send(response);
   } catch (err) {
+    if (err instanceof yup.ValidationError) {
+      const errorMessages = err.inner.reduce((acc, currentError) => {
+        acc[currentError.path] = currentError.message;
+        return acc;
+      }, {});
+      return res.status(400).json({ message: errorMessages });
+    }
     return res.status(500).json({ message: "Internal server error" });
   }
 };

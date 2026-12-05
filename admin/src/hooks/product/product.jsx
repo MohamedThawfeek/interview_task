@@ -11,14 +11,6 @@ const useOrders = () => {
   const applyRealtimeChange = table.applyRealtimeChange;
 
   const deleteOrder = async (order) => {
-    if (
-      !window.confirm(
-        `Delete order ${order.orderNumber}? This action cannot be undone.`,
-      )
-    ) {
-      return;
-    }
-
     try {
       setDeletingId(order.id);
       const response = await ApiRequest.delete(`/product/delete/${order.id}`);

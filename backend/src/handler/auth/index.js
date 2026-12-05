@@ -301,7 +301,7 @@ exports.deleteUser = async (req, res) => {
   const { id } = req.params;
 
   try {
-    const check = await Prisma.order.findUnique({
+    const check = await Prisma.user.findUnique({
       where: {
         id,
       },
