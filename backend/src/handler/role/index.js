@@ -154,7 +154,7 @@ exports.updateRole = async (req, res) => {
 };
 
 exports.deleteRole = async (req, res) => {
-  const { id } = req.body;
+  const { id } = req.params;
   try {
     await Prisma.role.delete({
       where: { id },
