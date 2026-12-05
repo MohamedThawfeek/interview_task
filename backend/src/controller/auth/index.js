@@ -11,6 +11,7 @@ const {
   deleteUser,
   authentication,
   userList,
+  updateCurrentUser,
 } = require("../../handler/auth");
 
 const {
@@ -19,6 +20,7 @@ const {
   UpdateUserSchema,
   UpdatePasswordSchema,
   UserIdParamSchema,
+  UpdateCurrentUserSchema,
 } = require("../../utils/validation/user");
 
 exports.UserRegister = async function (req, res) {
@@ -102,6 +104,23 @@ exports.UserUpdate = async function (req, res) {
     }
     await UpdateUserSchema.validate(req.body, { abortEarly: false });
     const response = await update(req);
+    return res.status(response.responseCode).send(response);
+  } catch (err) {
+    if (err instanceof yup.ValidationError) {
+      const errorMessages = err.inner.reduce((acc, currentError) => {
+        acc[currentError.path] = currentError.message;
+        return acc;
+      }, {});
+      return res.status(400).json({ message: errorMessages });
+    }
+    return res.status(500).json({ message: "Internal server error" });
+  }
+};
+
+exports.CurrentUserUpdate = async function (req, res) {
+  try {
+    await UpdateCurrentUserSchema.validate(req.body, { abortEarly: false });
+    const response = await updateCurrentUser(req);
     return res.status(response.responseCode).send(response);
   } catch (err) {
     if (err instanceof yup.ValidationError) {

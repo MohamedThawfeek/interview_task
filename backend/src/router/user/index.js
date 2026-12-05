@@ -10,6 +10,7 @@ const {
   UserDelete,
   Authentication,
   UserList,
+  CurrentUserUpdate,
 } = require("../../controller/auth");
 const { Authenticate } = require("../../middleware");
 const { authorizeAccess } = require("../../middleware/role_check");
@@ -48,5 +49,6 @@ router.delete(
 );
 router.get("/auth-check", [Authenticate], Authentication);
 router.get("/user-list", [Authenticate, authorizeAccess("view")], UserList);
+router.put("/update-current-user", [Authenticate], CurrentUserUpdate);
 
 module.exports = router;

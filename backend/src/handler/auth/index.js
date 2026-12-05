@@ -393,3 +393,33 @@ exports.userList = async (req, res) => {
     };
   }
 };
+
+exports.updateCurrentUser = async (req, res) => {
+  const id = req.id;
+  const { name, phone } = req.body;
+
+  try {
+    await Prisma.user.update({
+      where: {
+        id,
+      },
+      data: {
+        name,
+        phone,
+      },
+    });
+
+    return {
+      success: true,
+      responseCode: 200,
+      message: "User updated successfully",
+    };
+  } catch (error) {
+    return {
+      success: false,
+      responseCode: 500,
+      message: "Internal server error",
+      data: error,
+    };
+  }
+};

@@ -49,3 +49,8 @@ exports.UpdatePasswordSchema = yup.object({
     .min(8, "Password must be at least 8 characters long")
     .required("Password is required"),
 });
+
+exports.UpdateCurrentUserSchema = yup.object({
+  name: yup.string().trim().min(2).max(120).required("Name is required"),
+  phone: yup.string().required("Phone is required"),
+});
