@@ -156,6 +156,20 @@ exports.updateRole = async (req, res) => {
 exports.deleteRole = async (req, res) => {
   const { id } = req.params;
   try {
+    const check = await Prisma.user.findUnique({
+      where: {
+        roleId: id,
+      },
+    });
+
+    if (!check) {
+      return {
+        success: false,
+        responseCode: 404,
+        message: "Role not found",
+      };
+    }
+
     await Prisma.role.delete({
       where: { id },
     });

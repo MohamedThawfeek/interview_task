@@ -1,7 +1,6 @@
-import { FiEdit2 } from "react-icons/fi";
-import { Link } from "react-router-dom";
 import DataTable from "../../components/properties/table/data-table";
 import TablePageHeader from "../../components/properties/table/table-page-header";
+import TableRowActions from "../../components/properties/table/table-row-actions";
 import useUsers from "../../hooks/users/users";
 
 const formatDate = (value) =>
@@ -13,7 +12,7 @@ const formatDate = (value) =>
       }).format(new Date(value))
     : "—";
 
-const userColumns = [
+const getUserColumns = () => [
   {
     key: "user",
     header: "User",
@@ -89,19 +88,20 @@ const userColumns = [
     key: "actions",
     header: "Actions",
     render: (user) => (
-      <Link
-        aria-label={`Edit ${user.name}`}
-        className="inline-grid size-9 place-items-center rounded-lg border border-slate-300 text-slate-500 transition hover:border-teal-300 hover:bg-teal-50 hover:text-teal-700"
-        to={`/users/${user.id}/edit`}
-      >
-        <FiEdit2 className="size-4" aria-hidden="true" />
-      </Link>
+      <TableRowActions
+        canDelete={false}
+        deleteDisabledReason="The current API cannot delete a selected user"
+        deleteLabel={`Delete ${user.name}`}
+        editLabel={`Edit ${user.name}`}
+        editTo={`/users/${user.id}/edit`}
+      />
     ),
   },
 ];
 
 const Users = () => {
   const table = useUsers();
+  const columns = getUserColumns();
 
   return (
     <section className="flex h-full min-h-0 flex-col overflow-hidden">
@@ -114,7 +114,7 @@ const Users = () => {
       />
 
       <DataTable
-        columns={userColumns}
+        columns={columns}
         error={table.error}
         loading={table.loading}
         minWidth="100%"

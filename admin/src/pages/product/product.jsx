@@ -1,7 +1,7 @@
-import { FiEdit2 } from "react-icons/fi";
-import { Link } from "react-router-dom";
+import { useSelector } from "react-redux";
 import DataTable from "../../components/properties/table/data-table";
 import TablePageHeader from "../../components/properties/table/table-page-header";
+import TableRowActions from "../../components/properties/table/table-row-actions";
 import useOrders from "../../hooks/product/product";
 
 const formatLabel = (value) =>
@@ -38,7 +38,7 @@ const statusClasses = {
   CANCELLED: "bg-rose-50 text-rose-700",
 };
 
-const orderColumns = [
+const getOrderColumns = ({ canDelete, deletingId, onDelete }) => [
   {
     key: "order",
     header: "Order",
@@ -145,19 +145,28 @@ const orderColumns = [
     key: "actions",
     header: "Actions",
     render: (order) => (
-      <Link
-        aria-label={`Edit ${order.orderNumber}`}
-        className="inline-grid size-9 place-items-center rounded-lg border border-slate-300 text-slate-500 transition hover:border-teal-300 hover:bg-teal-50 hover:text-teal-700"
-        to={`/order/${order.id}/edit`}
-      >
-        <FiEdit2 className="size-4" aria-hidden="true" />
-      </Link>
+      <TableRowActions
+        canDelete={canDelete}
+        deleteLabel={`Delete ${order.orderNumber}`}
+        deleting={deletingId === order.id}
+        editLabel={`Edit ${order.orderNumber}`}
+        editTo={`/order/${order.id}/edit`}
+        onDelete={() => onDelete(order)}
+      />
     ),
   },
 ];
 
 const Orders = () => {
   const table = useOrders();
+  const canDelete = useSelector(
+    (state) => state.auth.user_details?.role?.delete_action,
+  );
+  const columns = getOrderColumns({
+    canDelete: Boolean(canDelete),
+    deletingId: table.deletingId,
+    onDelete: table.deleteOrder,
+  });
 
   return (
     <section className="flex h-full min-h-0 flex-col overflow-hidden">
@@ -170,7 +179,7 @@ const Orders = () => {
       />
 
       <DataTable
-        columns={orderColumns}
+        columns={columns}
         error={table.error}
         loading={table.loading}
         minWidth="100%"

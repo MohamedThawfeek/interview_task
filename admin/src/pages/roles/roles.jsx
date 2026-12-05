@@ -1,7 +1,8 @@
-import { FiCheck, FiEdit2, FiShield, FiX } from "react-icons/fi";
-import { Link } from "react-router-dom";
+import { FiCheck, FiShield, FiX } from "react-icons/fi";
+import { useSelector } from "react-redux";
 import DataTable from "../../components/properties/table/data-table";
 import TablePageHeader from "../../components/properties/table/table-page-header";
+import TableRowActions from "../../components/properties/table/table-row-actions";
 import useRoles from "../../hooks/roles/roles";
 
 const Permission = ({ allowed, label }) => (
@@ -21,7 +22,7 @@ const Permission = ({ allowed, label }) => (
   </span>
 );
 
-const roleColumns = [
+const getRoleColumns = ({ canDelete, deletingId, onDelete }) => [
   {
     key: "name",
     header: "Role name",
@@ -69,19 +70,28 @@ const roleColumns = [
     key: "actions",
     header: "Actions",
     render: (role) => (
-      <Link
-        aria-label={`Edit ${role.name}`}
-        className="inline-grid size-9 place-items-center rounded-lg border border-slate-300 text-slate-500 transition hover:border-teal-300 hover:bg-teal-50 hover:text-teal-700"
-        to={`/roles/${role.id}/edit`}
-      >
-        <FiEdit2 className="size-4" aria-hidden="true" />
-      </Link>
+      <TableRowActions
+        canDelete={canDelete}
+        deleteLabel={`Delete ${role.name}`}
+        deleting={deletingId === role.id}
+        editLabel={`Edit ${role.name}`}
+        editTo={`/roles/${role.id}/edit`}
+        onDelete={() => onDelete(role)}
+      />
     ),
   },
 ];
 
 const Roles = () => {
   const table = useRoles();
+  const canDelete = useSelector(
+    (state) => state.auth.user_details?.role?.delete_action,
+  );
+  const columns = getRoleColumns({
+    canDelete: Boolean(canDelete),
+    deletingId: table.deletingId,
+    onDelete: table.deleteRole,
+  });
 
   return (
     <section className="flex h-full min-h-0 flex-col overflow-hidden">
@@ -94,7 +104,7 @@ const Roles = () => {
       />
 
       <DataTable
-        columns={roleColumns}
+        columns={columns}
         error={table.error}
         loading={table.loading}
         minWidth="100%"

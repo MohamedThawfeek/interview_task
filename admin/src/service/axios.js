@@ -25,8 +25,7 @@ const requests = {
     instance.put(url, body, config).then(responseBody),
   patch: (url, body, config = {}) =>
     instance.patch(url, body, config).then(responseBody),
-  delete: (url, body, config = {}) =>
-    instance.delete(url, body, config).then(responseBody),
+  delete: (url, config = {}) => instance.delete(url, config).then(responseBody),
 };
 
 export default requests;

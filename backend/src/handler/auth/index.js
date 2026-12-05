@@ -298,9 +298,23 @@ exports.updatePassword = async (req, res) => {
 };
 
 exports.deleteUser = async (req, res) => {
-  const { id } = req;
+  const { id } = req.params;
 
   try {
+    const check = await Prisma.order.findUnique({
+      where: {
+        id,
+      },
+    });
+
+    if (!check) {
+      return {
+        success: false,
+        responseCode: 404,
+        message: "User not found",
+      };
+    }
+
     await Prisma.user.delete({
       where: {
         id,

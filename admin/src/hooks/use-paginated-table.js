@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import ApiRequest from "../service/axios";
 
 const getErrorMessage = (error) => {
@@ -20,6 +20,7 @@ const usePaginatedTable = (endpoint, initialPageSize = 10) => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [requestVersion, setRequestVersion] = useState(0);
+  const processedDeleteIds = useRef(new Set());
 
   useEffect(() => {
     const controller = new AbortController();
@@ -38,9 +39,15 @@ const usePaginatedTable = (endpoint, initialPageSize = 10) => {
           throw new Error(response.message || "Unable to load data");
         }
 
+        const nextTotalPages = Math.max(Number(response.totalPages) || 1, 1);
+
         setRows(Array.isArray(response.data) ? response.data : []);
-        setTotalPages(Math.max(Number(response.totalPages) || 1, 1));
+        setTotalPages(nextTotalPages);
         setTotalCount(Number(response.totalCount) || 0);
+
+        if (currentPage > nextTotalPages) {
+          setCurrentPage(nextTotalPages);
+        }
       } catch (requestError) {
         if (requestError.code !== "ERR_CANCELED") {
           setRows([]);
@@ -89,6 +96,8 @@ const usePaginatedTable = (endpoint, initialPageSize = 10) => {
       }
 
       if (payload.eventType === "INSERT") {
+        processedDeleteIds.current.delete(changedRow.id);
+
         setRows((currentRows) => {
           const rowAlreadyExists = currentRows.some(
             (row) => row.id === changedRow.id,
@@ -110,6 +119,11 @@ const usePaginatedTable = (endpoint, initialPageSize = 10) => {
       }
 
       if (payload.eventType === "DELETE") {
+        if (!deletedRow?.id || processedDeleteIds.current.has(deletedRow.id)) {
+          return;
+        }
+
+        processedDeleteIds.current.add(deletedRow.id);
         setRows((currentRows) =>
           currentRows.filter((row) => row.id !== deletedRow.id),
         );

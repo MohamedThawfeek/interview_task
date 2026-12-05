@@ -41,7 +41,11 @@ router.put(
   [Authenticate, authorizeAccess("edit")],
   UserPasswordUpdate,
 );
-router.delete("/delete", [Authenticate, authorizeAccess("delete")], UserDelete);
+router.delete(
+  "/delete/:id",
+  [Authenticate, authorizeAccess("delete")],
+  UserDelete,
+);
 router.get("/auth-check", [Authenticate], Authentication);
 router.get("/user-list", [Authenticate, authorizeAccess("view")], UserList);
 
